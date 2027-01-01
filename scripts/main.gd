@@ -153,7 +153,12 @@ func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_m
     # Partitions between classroom bays, leaving the central hall continuous.
     for boundary in [-20.0, -10.0, 0.0, 10.0, 20.0]:
         _wall_x(self, -11.5, boundary, 17.0, y, inner_mat, tag + "_LeftPartition_" + str(boundary))
-        _wall_x(self, 11.5, boundary, 17.0, y, inner_mat, tag + "_RightPartition_" + str(boundary))
+        if boundary == -20.0 or boundary == -10.0:
+            # Keep the stairwell passage clear on the right wing.
+            _wall_x(self, 6.6, boundary, 7.2, y, inner_mat, tag + "_RightPartition_A_" + str(boundary))
+            _wall_x(self, 17.0, boundary, 6.0, y, inner_mat, tag + "_RightPartition_B_" + str(boundary))
+        else:
+            _wall_x(self, 11.5, boundary, 17.0, y, inner_mat, tag + "_RightPartition_" + str(boundary))
 
     # Cross-corridor firebreak walls with a wide central passage.
     for boundary in [-20.0, -10.0, 0.0, 10.0]:
