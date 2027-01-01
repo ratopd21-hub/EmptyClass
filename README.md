@@ -1,35 +1,27 @@
 # EMPTY CLASS
 
-Android-first first-person psychological horror prototype made with Godot 4.
+Android-first first-person psychological horror project built with Godot 4.
 
-## Current foundation
+## Current development foundation
+- Touch-enabled first-person movement and camera look.
+- Flashlight and interaction ray.
+- Mobile HUD actions for flashlight and interaction.
+- Procedural abandoned-school corridor with basic collision and lighting.
+- Door lock/key logic and pickup script.
+- Inventory data for keys and documents.
+- Global game state, chapter timer and story flags.
+- ConfigFile save/load foundation.
+- Story document registry with original short text entries.
+- Four-symbol final puzzle logic.
+- Optional entrance-visibility anomaly controller.
+- Project blueprint and implementation checklist.
 
-- First-person controller with touch movement and touch camera look.
-- Flashlight with a mobile button and keyboard shortcut.
-- Interaction ray and interact button.
-- Door interaction with locked/unlocked state and key requirement.
-- Inventory data for keys and collected documents.
-- Pickup interaction script for keys and readable documents.
-- Procedural abandoned-school corridor, basic furniture, lighting and fog.
-- Mobile-friendly GL Compatibility renderer.
-
-## Open
-
+## Open the project
 Import this repository's `android-prototype` branch in Godot 4.3 or later and run `scenes/main.tscn`.
 
 ## Controls
-
-Android: drag left side to move, drag right side to look, use the on-screen buttons.
+Android: drag left side to move, drag right side to look, use on-screen buttons.
 Keyboard: WASD to move, mouse to look, F for flashlight, E to interact.
 
-## Structure
-
-- `project.godot`: project settings.
-- `scenes/main.tscn`: entry scene.
-- `scripts/main.gd`: corridor and HUD assembly.
-- `scripts/player.gd`: player, camera, flashlight, interaction ray.
-- `scripts/door.gd`: lock and door behavior.
-- `scripts/inventory.gd`: key and document inventory.
-- `scripts/pickup.gd`: collectible keys and documents.
-
-This is a foundation build, not a finished 60-minute game. It still needs full environment art, authored room layouts, textures, animations, sound, story content, puzzle logic, the non-Euclidean school transition system, monster AI and in-engine testing. No APK is included yet.
+## Important
+This is a working-scope foundation, not a finished 60-minute game. Final 3D art, room content, animations, audio, monster implementation, puzzle placement, complete chapter scripting, device testing and APK export are still outstanding. The project has not yet been run through the Godot editor in this environment.
