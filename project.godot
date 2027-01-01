@@ -1,4 +1,4 @@
-; EMPTY CLASS - Android-first Godot 4 project
+; EMPTY CLASS - bright Android architecture blockout
 config_version=5
 
 [application]
@@ -11,12 +11,8 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
-[autoload]
-GameState="*res://scripts/game_state.gd"
-SaveManager="*res://scripts/save_manager.gd"
-
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.008, 0.012, 0.018, 1)
+environment/defaults/default_clear_color=Color(0.68, 0.76, 0.84, 1)
 textures/default_filters/use_nearest_mipmap_filter=false
