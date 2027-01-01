@@ -1,39 +1,43 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
-const DOOR_SCRIPT = preload("res://scripts/door.gd")
-const INVENTORY_SCRIPT = preload("res://scripts/inventory.gd")
-const PICKUP_SCRIPT = preload("res://scripts/pickup.gd")
+
+const BUILDING_WIDTH := 40.0
+const BUILDING_LENGTH := 54.0
+const FLOOR_HEIGHT := 4.2
+const WALL_HEIGHT := 3.65
+const WALL_THICKNESS := 0.28
+const CORRIDOR_HALF_WIDTH := 3.0
+const ROOM_CENTERS := [-15.0, -5.0, 5.0, 15.0]
 
 var player: CharacterBody3D
 var message_label: Label
 
 func _ready() -> void:
-    add_to_group("game_hud")
     _build_environment()
-    _build_school_corridor()
-    _build_inventory()
+    _build_school()
     _build_player()
     _build_hud()
 
-func _mat(color: Color, roughness := 0.92) -> StandardMaterial3D:
-    var m := StandardMaterial3D.new()
-    m.albedo_color = color
-    m.roughness = roughness
-    return m
+func _material(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.88
+    return material
 
-func _add_box(parent: Node3D, label: String, size: Vector3, pos: Vector3, material: Material, collision := true) -> MeshInstance3D:
+func _box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, material: Material, collision := true) -> void:
     var mesh_instance := MeshInstance3D.new()
-    mesh_instance.name = label
+    mesh_instance.name = node_name
     var mesh := BoxMesh.new()
     mesh.size = size
     mesh_instance.mesh = mesh
     mesh_instance.position = pos
     mesh_instance.material_override = material
     parent.add_child(mesh_instance)
+
     if collision:
         var body := StaticBody3D.new()
-        body.name = label + "Body"
+        body.name = node_name + "_Collision"
         body.position = pos
         var shape := BoxShape3D.new()
         shape.size = size
@@ -41,120 +45,164 @@ func _add_box(parent: Node3D, label: String, size: Vector3, pos: Vector3, materi
         collider.shape = shape
         body.add_child(collider)
         parent.add_child(body)
-    return mesh_instance
+
+func _wall_z(parent: Node3D, x: float, z_center: float, length: float, floor_y: float, material: Material, label: String) -> void:
+    _box(parent, label, Vector3(WALL_THICKNESS, WALL_HEIGHT, length),
+        Vector3(x, floor_y + WALL_HEIGHT * 0.5, z_center), material)
+
+func _wall_x(parent: Node3D, x_center: float, z: float, length: float, floor_y: float, material: Material, label: String) -> void:
+    _box(parent, label, Vector3(length, WALL_HEIGHT, WALL_THICKNESS),
+        Vector3(x_center, floor_y + WALL_HEIGHT * 0.5, z), material)
+
+func _wall_with_door(parent: Node3D, x: float, z_center: float, floor_y: float, material: Material, label: String) -> void:
+    var opening := 1.65
+    var segment := 5.0 - opening
+    var side_length := segment * 0.5
+    _wall_z(parent, x, z_center - opening * 0.5 - side_length * 0.5, side_length, floor_y, material, label + "_A")
+    _wall_z(parent, x, z_center + opening * 0.5 + side_length * 0.5, side_length, floor_y, material, label + "_B")
+    _box(parent, label + "_Header", Vector3(WALL_THICKNESS, 0.45, opening),
+        Vector3(x, floor_y + WALL_HEIGHT - 0.225, z_center), material)
 
 func _build_environment() -> void:
     var world := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.008, 0.012, 0.018)
+    env.background_color = Color(0.68, 0.76, 0.84)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.18, 0.2, 0.25)
-    env.ambient_light_energy = 0.2
+    env.ambient_light_color = Color(1.0, 0.98, 0.94)
+    env.ambient_light_energy = 1.0
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    env.fog_enabled = true
-    env.fog_light_color = Color(0.11, 0.13, 0.17)
-    env.fog_density = 0.012
+    env.fog_enabled = false
     world.environment = env
     add_child(world)
 
-    var moon := DirectionalLight3D.new()
-    moon.rotation_degrees = Vector3(-35, -25, 0)
-    moon.light_color = Color(0.48, 0.56, 0.72)
-    moon.light_energy = 0.18
-    moon.shadow_enabled = true
-    add_child(moon)
+    var daylight := DirectionalLight3D.new()
+    daylight.name = "NeutralDaylight"
+    daylight.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
+    daylight.light_color = Color(1.0, 0.96, 0.88)
+    daylight.light_energy = 1.15
+    daylight.shadow_enabled = true
+    add_child(daylight)
 
-func _build_school_corridor() -> void:
-    var floor_mat := _mat(Color(0.18, 0.17, 0.15))
-    var wall_mat := _mat(Color(0.32, 0.30, 0.26))
-    var ceiling_mat := _mat(Color(0.10, 0.11, 0.12))
-    var wood_mat := _mat(Color(0.13, 0.085, 0.055))
-    var trim_mat := _mat(Color(0.075, 0.07, 0.065))
+func _build_school() -> void:
+    var floor_mat := _material(Color(0.72, 0.72, 0.68))
+    var wall_mat := _material(Color(0.82, 0.82, 0.78))
+    var inner_mat := _material(Color(0.76, 0.78, 0.77))
+    var roof_mat := _material(Color(0.68, 0.70, 0.70))
+    var stair_mat := _material(Color(0.70, 0.70, 0.67))
 
-    _add_box(self, "Floor", Vector3(8, 0.2, 28), Vector3(0, -0.1, 0), floor_mat)
-    _add_box(self, "LeftWall", Vector3(0.25, 4, 28), Vector3(-4, 2, 0), wall_mat)
-    _add_box(self, "RightWall", Vector3(0.25, 4, 28), Vector3(4, 2, 0), wall_mat)
-    _add_box(self, "Ceiling", Vector3(8, 0.2, 28), Vector3(0, 4, 0), ceiling_mat)
-    _add_box(self, "EndWall", Vector3(8, 4, 0.25), Vector3(0, 2, -14), wall_mat)
+    for floor_index in range(2):
+        var y := float(floor_index) * FLOOR_HEIGHT
+        _build_floor_plate(floor_index, y, floor_mat)
+        _build_floor_walls(floor_index, y, wall_mat, inner_mat)
 
-    # Door openings are wider than the door leaf, so the doorway remains traversable when open.
-    for i in range(4):
-        var z := 9.0 - float(i) * 6.0
-        _add_box(self, "LeftWallFront" + str(i), Vector3(0.25, 4, 3.0), Vector3(-4, 2, z - 2.6), wall_mat)
-        _add_box(self, "LeftWallBack" + str(i), Vector3(0.25, 4, 3.0), Vector3(-4, 2, z + 2.6), wall_mat)
-        _add_door("ClassroomDoor" + str(i + 1), Vector3(-3.78, 1.25, z), wood_mat, "classroom_" + str(i + 1), i == 1)
+    _box(self, "RoofSlab", Vector3(BUILDING_WIDTH, 0.3, BUILDING_LENGTH),
+        Vector3(0, FLOOR_HEIGHT * 2.0 + 0.15, 0), roof_mat)
 
-    for i in range(4):
-        var lamp := OmniLight3D.new()
-        lamp.name = "CeilingLamp" + str(i + 1)
-        lamp.position = Vector3(0, 3.65, 10.0 - float(i) * 7.0)
-        lamp.light_color = Color(0.72, 0.68, 0.54)
-        lamp.light_energy = 0.3
-        lamp.omni_range = 5.0
-        add_child(lamp)
+    _build_staircase(stair_mat)
+    _build_entrance_canopy(wall_mat)
 
-    _add_box(self, "OldDeskTop", Vector3(1.25, 0.12, 0.65), Vector3(-2.2, 0.78, 2.0), wood_mat)
-    _add_box(self, "DeskLeg1", Vector3(0.08, 0.72, 0.08), Vector3(-2.7, 0.36, 1.75), trim_mat)
-    _add_box(self, "DeskLeg2", Vector3(0.08, 0.72, 0.08), Vector3(-1.7, 0.36, 1.75), trim_mat)
-    _add_box(self, "BrokenCabinet", Vector3(0.75, 0.65, 0.45), Vector3(2.6, 0.33, -6.5), trim_mat)
-    _add_key_pickup(Vector3(-2.2, 1.05, 2.0), "classroom_2")
+func _build_floor_plate(floor_index: int, y: float, material: Material) -> void:
+    var slab_y := y - 0.12
+    var slab_height := 0.24
+    if floor_index == 0:
+        _box(self, "GroundFloorSlab", Vector3(BUILDING_WIDTH, slab_height, BUILDING_LENGTH),
+            Vector3(0, slab_y, 0), material)
+        return
 
-func _add_door(label: String, pos: Vector3, material: Material, key_id: String, locked: bool) -> void:
-    var door := StaticBody3D.new()
-    door.name = label
-    door.set_script(DOOR_SCRIPT)
-    door.position = pos
-    door.set("required_key", key_id)
-    door.set("initially_locked", locked)
-    var mesh_instance := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3(0.12, 2.5, 1.65)
-    mesh_instance.mesh = mesh
-    mesh_instance.material_override = material
-    door.add_child(mesh_instance)
-    var shape := BoxShape3D.new()
-    shape.size = Vector3(0.18, 2.5, 1.65)
-    var collider := CollisionShape3D.new()
-    collider.shape = shape
-    door.add_child(collider)
-    add_child(door)
+    # Upper floor is split to leave a real stairwell opening.
+    _box(self, "UpperFloor_West", Vector3(28.0, slab_height, BUILDING_LENGTH),
+        Vector3(-6.0, slab_y, 0), material)
+    _box(self, "UpperFloor_East", Vector3(4.0, slab_height, BUILDING_LENGTH),
+        Vector3(18.0, slab_y, 0), material)
+    _box(self, "UpperFloor_StairFront", Vector3(8.0, slab_height, 3.0),
+        Vector3(12.0, slab_y, -23.5), material)
+    _box(self, "UpperFloor_StairBack", Vector3(8.0, slab_height, 17.0),
+        Vector3(12.0, slab_y, 16.5), material)
 
-func _add_key_pickup(pos: Vector3, key_id: String) -> void:
-    var pickup := Area3D.new()
-    pickup.name = "KeyPickup_" + key_id
-    pickup.set_script(PICKUP_SCRIPT)
-    pickup.set("pickup_type", "key")
-    pickup.set("item_id", key_id)
-    pickup.position = pos
-    var key_mesh := MeshInstance3D.new()
-    var mesh := CylinderMesh.new()
-    mesh.top_radius = 0.055
-    mesh.bottom_radius = 0.055
-    mesh.height = 0.28
-    key_mesh.mesh = mesh
-    var gold := _mat(Color(0.62, 0.43, 0.12), 0.35)
-    key_mesh.material_override = gold
-    key_mesh.rotation_degrees.z = 90
-    pickup.add_child(key_mesh)
-    var shape := SphereShape3D.new()
-    shape.radius = 0.55
-    var collider := CollisionShape3D.new()
-    collider.shape = shape
-    pickup.add_child(collider)
-    add_child(pickup)
+func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_mat: Material) -> void:
+    var tag := "Ground" if floor_index == 0 else "Upper"
+    var left_x := -BUILDING_WIDTH * 0.5
+    var right_x := BUILDING_WIDTH * 0.5
+    var front_z := BUILDING_LENGTH * 0.5
+    var back_z := -BUILDING_LENGTH * 0.5
 
-func _build_inventory() -> void:
-    var inventory := Node.new()
-    inventory.name = "Inventory"
-    inventory.set_script(INVENTORY_SCRIPT)
-    inventory.add_to_group("inventory")
-    add_child(inventory)
+    # Long outer walls have broad empty window apertures.
+    for center in ROOM_CENTERS:
+        _wall_z(self, left_x, center - 2.5, 3.5, y, outer_mat, tag + "_OuterLeft_A_" + str(center))
+        _wall_z(self, left_x, center + 2.5, 3.5, y, outer_mat, tag + "_OuterLeft_B_" + str(center))
+        _wall_z(self, right_x, center - 2.5, 3.5, y, outer_mat, tag + "_OuterRight_A_" + str(center))
+        _wall_z(self, right_x, center + 2.5, 3.5, y, outer_mat, tag + "_OuterRight_B_" + str(center))
+
+    # End walls; the front has a central entrance opening on the ground floor.
+    _wall_x(self, -10.0, back_z, 20.0, y, outer_mat, tag + "_BackWall_L")
+    _wall_x(self, 10.0, back_z, 20.0, y, outer_mat, tag + "_BackWall_R")
+    if floor_index == 0:
+        _wall_x(self, -12.0, front_z, 16.0, y, outer_mat, tag + "_FrontWall_L")
+        _wall_x(self, 12.0, front_z, 16.0, y, outer_mat, tag + "_FrontWall_R")
+        _box(self, tag + "_EntranceHeader", Vector3(8.0, 0.55, WALL_THICKNESS),
+            Vector3(0, y + WALL_HEIGHT - 0.275, front_z), outer_mat)
+    else:
+        _wall_x(self, 0.0, front_z, BUILDING_WIDTH, y, outer_mat, tag + "_FrontWall")
+
+    # Hallway walls and door openings to eight rooms on each side.
+    for center in ROOM_CENTERS:
+        _wall_with_door(self, -CORRIDOR_HALF_WIDTH, center, y, inner_mat, tag + "_LeftDoorOpening_" + str(center))
+        _wall_with_door(self, CORRIDOR_HALF_WIDTH, center, y, inner_mat, tag + "_RightDoorOpening_" + str(center))
+
+    # Partitions between classroom bays, leaving the central hall continuous.
+    for boundary in [-20.0, -10.0, 0.0, 10.0, 20.0]:
+        _wall_x(self, -11.5, boundary, 17.0, y, inner_mat, tag + "_LeftPartition_" + str(boundary))
+        _wall_x(self, 11.5, boundary, 17.0, y, inner_mat, tag + "_RightPartition_" + str(boundary))
+
+    # Cross-corridor firebreak walls with a wide central passage.
+    for boundary in [-20.0, -10.0, 0.0, 10.0]:
+        _wall_x(self, 0.0, boundary, 6.0, y, inner_mat, tag + "_HallDivider_" + str(boundary))
+
+func _build_staircase(material: Material) -> void:
+    var steps := 14
+    var rise := FLOOR_HEIGHT / float(steps)
+    var depth := 0.82
+    var start_z := -22.0
+    var x := 12.0
+    for i in range(steps):
+        var h := rise * float(i + 1)
+        var step := BoxMesh.new()
+        step.size = Vector3(3.2, rise, depth)
+        var mesh_instance := MeshInstance3D.new()
+        mesh_instance.name = "StairStep_" + str(i + 1)
+        mesh_instance.mesh = step
+        mesh_instance.material_override = material
+        mesh_instance.position = Vector3(x, h * 0.5, start_z + depth * float(i) + depth * 0.5)
+        add_child(mesh_instance)
+
+        var body := StaticBody3D.new()
+        body.position = mesh_instance.position
+        var shape := BoxShape3D.new()
+        shape.size = step.size
+        var collider := CollisionShape3D.new()
+        collider.shape = shape
+        body.add_child(collider)
+        add_child(body)
+
+    # Simple solid parapets define the stairwell without decorative details.
+    _box(self, "StairSideLeft", Vector3(0.18, 1.1, 11.8),
+        Vector3(10.3, 2.1, -16.3), material)
+    _box(self, "StairSideRight", Vector3(0.18, 1.1, 11.8),
+        Vector3(13.7, 2.1, -16.3), material)
+
+func _build_entrance_canopy(material: Material) -> void:
+    _box(self, "EntranceCanopy", Vector3(10.0, 0.22, 3.0),
+        Vector3(0, 3.2, 28.0), material)
+    _box(self, "EntrancePillarLeft", Vector3(0.35, 3.2, 0.35),
+        Vector3(-4.4, 1.6, 29.0), material)
+    _box(self, "EntrancePillarRight", Vector3(0.35, 3.2, 0.35),
+        Vector3(4.4, 1.6, 29.0), material)
 
 func _build_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
-    player.position = Vector3(0, 0, 11)
+    player.position = Vector3(0, 0.02, 22.0)
     add_child(player)
 
 func _build_hud() -> void:
@@ -163,53 +211,44 @@ func _build_hud() -> void:
     add_child(layer)
 
     var title := Label.new()
-    title.text = "EMPTY CLASS  •  ШКОЛА №17"
-    title.position = Vector2(22, 18)
+    title.text = "EMPTY CLASS  |  ШКОЛА №17  |  АРХИТЕКТУРНЫЙ БЛОК-АУТ"
+    title.position = Vector2(18, 14)
     title.add_theme_font_size_override("font_size", 18)
-    title.add_theme_color_override("font_color", Color(0.78, 0.82, 0.88))
+    title.add_theme_color_override("font_color", Color(0.12, 0.15, 0.18))
     layer.add_child(title)
 
-    message_label = Label.new()
-    message_label.position = Vector2(25, 65)
-    message_label.size = Vector2(700, 70)
-    message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    message_label.add_theme_font_size_override("font_size", 18)
-    message_label.add_theme_color_override("font_color", Color(0.9, 0.88, 0.78))
-    layer.add_child(message_label)
+    var hint := Label.new()
+    hint.text = "Слева — движение   •   Справа — обзор   •   Кнопки — действия"
+    hint.position = Vector2(18, 42)
+    hint.add_theme_font_size_override("font_size", 15)
+    hint.add_theme_color_override("font_color", Color(0.15, 0.18, 0.2))
+    layer.add_child(hint)
 
     var flashlight_button := Button.new()
     flashlight_button.text = "ФОНАРИК"
-    flashlight_button.anchor_left = 1
-    flashlight_button.anchor_top = 1
-    flashlight_button.anchor_right = 1
-    flashlight_button.anchor_bottom = 1
-    flashlight_button.offset_left = -180
-    flashlight_button.offset_top = -86
-    flashlight_button.offset_right = -20
-    flashlight_button.offset_bottom = -20
+    flashlight_button.anchor_left = 1.0
+    flashlight_button.anchor_top = 1.0
+    flashlight_button.anchor_right = 1.0
+    flashlight_button.anchor_bottom = 1.0
+    flashlight_button.offset_left = -170
+    flashlight_button.offset_top = -82
+    flashlight_button.offset_right = -18
+    flashlight_button.offset_bottom = -18
     flashlight_button.pressed.connect(_toggle_flashlight)
     layer.add_child(flashlight_button)
 
     var interact_button := Button.new()
-    interact_button.text = "ОСМОТРЕТЬ"
-    interact_button.anchor_left = 1
-    interact_button.anchor_top = 1
-    interact_button.anchor_right = 1
-    interact_button.anchor_bottom = 1
-    interact_button.offset_left = -180
-    interact_button.offset_top = -160
-    interact_button.offset_right = -20
-    interact_button.offset_bottom = -94
+    interact_button.text = "ДЕЙСТВИЕ"
+    interact_button.anchor_left = 1.0
+    interact_button.anchor_top = 1.0
+    interact_button.anchor_right = 1.0
+    interact_button.anchor_bottom = 1.0
+    interact_button.offset_left = -170
+    interact_button.offset_top = -154
+    interact_button.offset_right = -18
+    interact_button.offset_bottom = -90
     interact_button.pressed.connect(_interact)
     layer.add_child(interact_button)
-
-func show_message(value: String) -> void:
-    message_label.text = value
-    get_tree().create_timer(3.0).timeout.connect(_clear_message)
-
-func _clear_message() -> void:
-    if is_instance_valid(message_label):
-        message_label.text = ""
 
 func _toggle_flashlight() -> void:
     if is_instance_valid(player):
