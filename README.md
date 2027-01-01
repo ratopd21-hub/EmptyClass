@@ -1,27 +1,26 @@
-# EMPTY CLASS
+# EMPTY CLASS — Architecture Blockout
 
-Android-first first-person psychological horror project built with Godot 4.
+Android-first Godot 4 project for the EMPTY CLASS first-person horror game.
 
-## Current development foundation
-- Touch-enabled first-person movement and camera look.
-- Flashlight and interaction ray.
-- Mobile HUD actions for flashlight and interaction.
-- Procedural abandoned-school corridor with basic collision and lighting.
-- Door lock/key logic and pickup script.
-- Inventory data for keys and documents.
-- Global game state, chapter timer and story flags.
-- ConfigFile save/load foundation.
-- Story document registry with original short text entries.
-- Four-symbol final puzzle logic.
-- Optional entrance-visibility anomaly controller.
-- Project blueprint and implementation checklist.
+## This build contains
+- A two-storey school shell with a central corridor.
+- Eight empty room shells per floor (16 room bays total).
+- Main entrance opening and exterior canopy.
+- Large empty window apertures in the outer walls.
+- Upper-floor stairwell opening and a basic walkable staircase.
+- First-person movement, touch camera look, keyboard/mouse fallback.
+- Flashlight and action buttons.
+- Bright neutral daylight and a light background.
 
-## Open the project
-Import this repository's `android-prototype` branch in Godot 4.3 or later and run `scenes/main.tscn`.
+## Deliberately not included yet
+No furniture, props, decals, textures, monster, story objects, dark post-processing, or atmospheric fog. The current materials are plain neutral blockout colors so the architecture remains visible.
+
+## Open
+Import this repository in Godot 4.3 or later and run `scenes/main.tscn`.
 
 ## Controls
-Android: drag left side to move, drag right side to look, use on-screen buttons.
-Keyboard: WASD to move, mouse to look, F for flashlight, E to interact.
+Android: drag the left side to move; drag the right side to look; use the on-screen flashlight/action buttons.
+Desktop testing: WASD, mouse look, F, E.
 
-## Important
-This is a working-scope foundation, not a finished 60-minute game. Final 3D art, room content, animations, audio, monster implementation, puzzle placement, complete chapter scripting, device testing and APK export are still outstanding. The project has not yet been run through the Godot editor in this environment.
+## Validation status
+The files were reviewed for consistency, but this environment does not provide a Godot runtime/editor to launch the project or export an APK. Test in Godot before treating the build as runtime-verified.
