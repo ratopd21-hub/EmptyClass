@@ -119,6 +119,8 @@ func _build_floor_plate(floor_index: int, y: float, material: Material) -> void:
         Vector3(12.0, slab_y, -23.5), material)
     _box(self, "UpperFloor_StairBack", Vector3(8.0, slab_height, 16.0),
         Vector3(12.0, slab_y, 0.0), material)
+    _box(self, "UpperFloor_StairLanding", Vector3(8.0, slab_height, 2.6),
+        Vector3(12.0, slab_y, -9.3), material)
 
 func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_mat: Material) -> void:
     var tag := "Ground" if floor_index == 0 else "Upper"
@@ -133,6 +135,15 @@ func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_m
         _wall_z(self, left_x, center + 2.5, 3.5, y, outer_mat, tag + "_OuterLeft_B_" + str(center))
         _wall_z(self, right_x, center - 2.5, 3.5, y, outer_mat, tag + "_OuterRight_A_" + str(center))
         _wall_z(self, right_x, center + 2.5, 3.5, y, outer_mat, tag + "_OuterRight_B_" + str(center))
+
+    # Close the wall sections between windows and at both building ends.
+    for gap_center in [-10.0, 0.0, 10.0]:
+        _wall_z(self, left_x, gap_center, 1.5, y, outer_mat, tag + "_OuterLeft_Between_" + str(gap_center))
+        _wall_z(self, right_x, gap_center, 1.5, y, outer_mat, tag + "_OuterRight_Between_" + str(gap_center))
+    _wall_z(self, left_x, -23.125, 7.75, y, outer_mat, tag + "_OuterLeft_EndBack")
+    _wall_z(self, left_x, 23.125, 7.75, y, outer_mat, tag + "_OuterLeft_EndFront")
+    _wall_z(self, right_x, -23.125, 7.75, y, outer_mat, tag + "_OuterRight_EndBack")
+    _wall_z(self, right_x, 23.125, 7.75, y, outer_mat, tag + "_OuterRight_EndFront")
 
     # End walls; the front has a central entrance opening on the ground floor.
     _wall_x(self, -10.0, back_z, 20.0, y, outer_mat, tag + "_BackWall_L")
@@ -176,7 +187,7 @@ func _build_staircase(material: Material) -> void:
         mesh_instance.name = "StairStep_" + str(i + 1)
         mesh_instance.mesh = step
         mesh_instance.material_override = material
-        mesh_instance.position = Vector3(x, h * 0.5, start_z + depth * float(i) + depth * 0.5)
+        mesh_instance.position = Vector3(x, h - rise * 0.5, start_z + depth * float(i) + depth * 0.5)
         add_child(mesh_instance)
 
         var body := StaticBody3D.new()
