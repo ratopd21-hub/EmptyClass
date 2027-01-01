@@ -162,7 +162,7 @@ class MainActivity : Activity() {
         content.addView(label(title, 27, white, true))
         content.addView(label(subtitle, 13, muted).apply { setPadding(0, dp(3), 0, dp(14)) })
     }
-    private fun bullet(text: String) {
+    private fun LinearLayout.bullet(text: String) {
         val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, 0) }
         r.addView(label("•", 19, white, true), LinearLayout.LayoutParams(dp(25), -2))
         r.addView(label(text, 13, muted))
@@ -174,8 +174,8 @@ class MainActivity : Activity() {
         content.addView(c, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
     }
     private fun cardView() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(12), dp(10), dp(12)); background = rounded(panel, 18, line, 1) }
-    private fun row(block: LinearLayout.() -> Unit) { val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; block() }; addView(r) }
-    private fun column(block: LinearLayout.() -> Unit) { val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; block() }; addView(c, LinearLayout.LayoutParams(0, -2, 1f)) }
+    private fun LinearLayout.row(block: LinearLayout.() -> Unit) { val r = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; block() }; addView(r) }
+    private fun LinearLayout.column(block: LinearLayout.() -> Unit) { val c = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; block() }; addView(c, LinearLayout.LayoutParams(0, -2, 1f)) }
     private fun actionButton(text: String, action: () -> Unit) {
         val b = TextView(this).apply { this.text = text; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setTextColor(bg); gravity = Gravity.CENTER; setPadding(dp(12), dp(17), dp(12), dp(17)); background = rounded(white, 18, white, 1); setOnClickListener { action() } }
         content.addView(b, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
