@@ -4,7 +4,7 @@ extends Area3D
 @export var item_id := "classroom_101"
 @export_multiline var readable_text := "На обороте записки карандашом написано: «Не ходи туда один»."
 
-func interact(player: Node) -> void:
+func interact(_player: Node) -> void:
     var inventory := get_tree().get_first_node_in_group("inventory")
     if inventory == null:
         return

@@ -12,7 +12,6 @@ var look_touch_id := -1
 var move_origin := Vector2.ZERO
 var last_look := Vector2.ZERO
 var gravity := 9.8
-var hud_message: Label
 
 func _ready() -> void:
     name = "Player"
@@ -50,10 +49,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     var input_vector := Vector2.ZERO
-    if Input.is_key_pressed(KEY_A): input_vector.x -= 1.0
-    if Input.is_key_pressed(KEY_D): input_vector.x += 1.0
-    if Input.is_key_pressed(KEY_W): input_vector.y -= 1.0
-    if Input.is_key_pressed(KEY_S): input_vector.y += 1.0
+    if Input.is_key_pressed(KEY_A):
+        input_vector.x -= 1.0
+    if Input.is_key_pressed(KEY_D):
+        input_vector.x += 1.0
+    if Input.is_key_pressed(KEY_W):
+        input_vector.y -= 1.0
+    if Input.is_key_pressed(KEY_S):
+        input_vector.y += 1.0
     input_vector = (input_vector + move_touch).limit_length(1.0)
 
     var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
@@ -120,4 +123,4 @@ func interact() -> void:
     if ray.is_colliding():
         var target := ray.get_collider()
         if target != null and target.has_method("interact"):
-            target.interact(self)
+            target.call("interact", self)
