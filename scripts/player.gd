@@ -41,7 +41,6 @@ func _build_camera_and_flashlight() -> void:
     flashlight.light_color = Color(0.82, 0.9, 1.0)
     flashlight.light_energy = 3.2
     flashlight.range = 19.0
-    flashlight.spot_range = 19.0
     flashlight.spot_angle = 34.0
     flashlight.shadow_enabled = true
     view_camera.add_child(flashlight)
