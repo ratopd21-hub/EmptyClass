@@ -1,5 +1,8 @@
 extends Node
 
+func _ready() -> void:
+    add_to_group("inventory")
+
 signal inventory_changed
 
 var keys: Dictionary = {}
