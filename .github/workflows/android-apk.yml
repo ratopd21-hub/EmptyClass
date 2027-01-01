@@ -62,8 +62,8 @@ jobs:
       - name: Validate project and export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --editor --quit
-          godot --headless --path . --export-debug "Android" build/empty-class-debug.apk
+          godot --headless --verbose --path . --editor --quit
+          godot --headless --verbose --path . --export-debug "Android" build/empty-class-debug.apk
 
       - name: Verify APK exists
         run: |
