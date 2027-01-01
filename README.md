@@ -23,4 +23,4 @@ Android: drag the left side to move; drag the right side to look; use the on-scr
 Desktop testing: WASD, mouse look, F, E.
 
 ## Validation status
-The files were reviewed for consistency, but this environment does not provide a Godot runtime/editor to launch the project or export an APK. Test in Godot before treating the build as runtime-verified.
+The GitHub Actions workflow builds and validates the Android APK on pushes to `android-prototype`. The workflow uploads `EMPTY-CLASS-Android-debug` only after Godot completes the export and the APK file is verified. A successful export still needs on-device gameplay testing.
