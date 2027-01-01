@@ -99,8 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
                 look_touch_id = -1
     elif event is InputEventScreenDrag:
         if event.index == move_touch_id:
-            var delta := (event.position - move_origin) / 75.0
-            move_touch = Vector2(clamp(delta.x, -1.0, 1.0), clamp(delta.y, -1.0, 1.0))
+            var drag_delta: Vector2 = (event.position - move_origin) / 75.0
+            move_touch = Vector2(clamp(drag_delta.x, -1.0, 1.0), clamp(drag_delta.y, -1.0, 1.0))
         elif event.index == look_touch_id:
             _look(event.position - last_look)
             last_look = event.position
