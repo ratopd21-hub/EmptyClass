@@ -222,7 +222,14 @@ func _build_player() -> void:
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
     layer.name = "HUD"
+    layer.add_to_group("game_hud")
     add_child(layer)
+
+    message_label = Label.new()
+    message_label.position = Vector2(18, 72)
+    message_label.add_theme_font_size_override("font_size", 17)
+    message_label.add_theme_color_override("font_color", Color(0.08, 0.12, 0.16))
+    layer.add_child(message_label)
 
     var title := Label.new()
     title.text = "EMPTY CLASS  |  ШКОЛА №17  |  АРХИТЕКТУРНЫЙ БЛОК-АУТ"
@@ -263,6 +270,10 @@ func _build_hud() -> void:
     interact_button.offset_bottom = -90
     interact_button.pressed.connect(_interact)
     layer.add_child(interact_button)
+
+func show_message(value: String) -> void:
+    if is_instance_valid(message_label):
+        message_label.text = value
 
 func _toggle_flashlight() -> void:
     if is_instance_valid(player):
