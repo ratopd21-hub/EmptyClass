@@ -117,8 +117,8 @@ func _build_floor_plate(floor_index: int, y: float, material: Material) -> void:
         Vector3(18.0, slab_y, 0), material)
     _box(self, "UpperFloor_StairFront", Vector3(8.0, slab_height, 3.0),
         Vector3(12.0, slab_y, -23.5), material)
-    _box(self, "UpperFloor_StairBack", Vector3(8.0, slab_height, 17.0),
-        Vector3(12.0, slab_y, 16.5), material)
+    _box(self, "UpperFloor_StairBack", Vector3(8.0, slab_height, 16.0),
+        Vector3(12.0, slab_y, 0.0), material)
 
 func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_mat: Material) -> void:
     var tag := "Ground" if floor_index == 0 else "Upper"
@@ -160,9 +160,7 @@ func _build_floor_walls(floor_index: int, y: float, outer_mat: Material, inner_m
         else:
             _wall_x(self, 11.5, boundary, 17.0, y, inner_mat, tag + "_RightPartition_" + str(boundary))
 
-    # Cross-corridor firebreak walls with a wide central passage.
-    for boundary in [-20.0, -10.0, 0.0, 10.0]:
-        _wall_x(self, 0.0, boundary, 6.0, y, inner_mat, tag + "_HallDivider_" + str(boundary))
+    # The central corridor remains fully open from the entrance to the rear hall.
 
 func _build_staircase(material: Material) -> void:
     var steps := 14
