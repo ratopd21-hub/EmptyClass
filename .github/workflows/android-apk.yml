@@ -13,6 +13,7 @@ jobs:
   export-android:
     name: Export debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -61,7 +62,6 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --path . --editor --quit
-          godot --headless --path . --install-android-build-template
           godot --headless --path . --export-debug "Android" build/empty-class-debug.apk
 
       - name: Verify APK exists
