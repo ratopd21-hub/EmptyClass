@@ -14,6 +14,7 @@ var player: CharacterBody3D
 var message_label: Label
 
 func _ready() -> void:
+    add_to_group("game_hud")
     _build_environment()
     _build_school()
     _build_player()
@@ -222,7 +223,6 @@ func _build_player() -> void:
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
     layer.name = "HUD"
-    layer.add_to_group("game_hud")
     add_child(layer)
 
     message_label = Label.new()
