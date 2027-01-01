@@ -61,6 +61,7 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --path . --editor --quit
+          godot --headless --path . --install-android-build-template
           godot --headless --path . --export-debug "Android" build/empty-class-debug.apk
 
       - name: Verify APK exists
