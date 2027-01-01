@@ -1,12 +1,12 @@
 extends Node
 
-func _ready() -> void:
-    add_to_group("inventory")
-
 signal inventory_changed
 
 var keys: Dictionary = {}
 var documents: Array[String] = []
+
+func _ready() -> void:
+    add_to_group("inventory")
 
 func add_key(key_id: String) -> void:
     if key_id.is_empty():
