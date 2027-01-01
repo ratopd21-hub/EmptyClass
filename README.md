@@ -1,1 +1,1 @@
-# EmptyClass
+# AURIX SECURITY\n\nNative Android application prototype with a monochrome 9:16 dashboard.\n\n## Build\nGitHub Actions builds a debug APK on every push to `main` and on manual workflow dispatch. Download the `AURIX-SECURITY-debug-apk` artifact from the Actions run.\n\n## Current scope\n- Black-and-white mobile dashboard and navigation\n- Protection, AI team, analysis, reports, tools, files, settings and about screens\n- UI prototype only: real antivirus scanning, background monitoring, AI model execution and automatic blocking are not implemented yet.\n
