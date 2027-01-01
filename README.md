@@ -1,33 +1,35 @@
 # EMPTY CLASS
 
-Android-first first-person horror prototype built with **Godot 4**.
+Android-first first-person psychological horror prototype made with Godot 4.
 
-## Current prototype
+## Current foundation
 
-- First-person player controller.
-- Keyboard and mouse controls for desktop testing.
-- Touch drag controls: left side moves, right side looks around.
-- Working flashlight with a mobile HUD button and the **F** key.
-- Procedurally built abandoned-school corridor with basic collision, doors, ceiling lights, fog and low ambient lighting.
+- First-person controller with touch movement and touch camera look.
+- Flashlight with a mobile button and keyboard shortcut.
+- Interaction ray and interact button.
+- Door interaction with locked/unlocked state and key requirement.
+- Inventory data for keys and collected documents.
+- Pickup interaction script for keys and readable documents.
+- Procedural abandoned-school corridor, basic furniture, lighting and fog.
 - Mobile-friendly GL Compatibility renderer.
 
-## Open the project
+## Open
 
-1. Install the Godot 4 editor on a device that supports it.
-2. Download this repository or clone the `android-prototype` branch.
-3. In Godot, import the folder containing `project.godot`.
-4. Open the project and run the main scene.
+Import this repository's `android-prototype` branch in Godot 4.3 or later and run `scenes/main.tscn`.
 
 ## Controls
 
-- **Android:** drag on the left half of the screen to move; drag on the right half to look; tap **ФОНАРИК** to toggle the flashlight.
-- **Keyboard:** WASD or arrow keys to move; mouse to look; F to toggle the flashlight; Esc to release/capture the mouse.
+Android: drag left side to move, drag right side to look, use the on-screen buttons.
+Keyboard: WASD to move, mouse to look, F for flashlight, E to interact.
 
-## Project structure
+## Structure
 
-- `project.godot` — project configuration.
-- `scenes/main.tscn` — main scene.
-- `scripts/main.gd` — procedural school corridor and mobile HUD.
-- `scripts/player.gd` — first-person controller and flashlight.
+- `project.godot`: project settings.
+- `scenes/main.tscn`: entry scene.
+- `scripts/main.gd`: corridor and HUD assembly.
+- `scripts/player.gd`: player, camera, flashlight, interaction ray.
+- `scripts/door.gd`: lock and door behavior.
+- `scripts/inventory.gd`: key and document inventory.
+- `scripts/pickup.gd`: collectible keys and documents.
 
-This is the first playable foundation, not the finished game. Art assets, detailed rooms, interaction systems, puzzles, story documents, sound design and the full school layout will be added in later stages.
+This is a foundation build, not a finished 60-minute game. It still needs full environment art, authored room layouts, textures, animations, sound, story content, puzzle logic, the non-Euclidean school transition system, monster AI and in-engine testing. No APK is included yet.

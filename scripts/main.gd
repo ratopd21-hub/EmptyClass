@@ -1,135 +1,192 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const DOOR_SCRIPT = preload("res://scripts/door.gd")
+const INVENTORY_SCRIPT = preload("res://scripts/inventory.gd")
 
 var player: CharacterBody3D
+var hud_layer: CanvasLayer
+var message_label: Label
 
 func _ready() -> void:
     _build_environment()
-    _build_corridor()
+    _build_school_corridor()
+    _build_inventory()
     _build_player()
-    _build_mobile_interface()
+    _build_hud()
 
-func _material(color: Color, roughness: float = 0.9) -> StandardMaterial3D:
-    var material := StandardMaterial3D.new()
-    material.albedo_color = color
-    material.roughness = roughness
-    return material
+func _mat(color: Color, roughness := 0.92) -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.albedo_color = color
+    m.roughness = roughness
+    return m
 
-func _box(parent: Node3D, box_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
-    var instance := MeshInstance3D.new()
-    instance.name = box_name
+func _add_box(parent: Node3D, label: String, size: Vector3, pos: Vector3, material: Material, collision := true) -> MeshInstance3D:
+    var mesh_instance := MeshInstance3D.new()
+    mesh_instance.name = label
     var mesh := BoxMesh.new()
     mesh.size = size
-    instance.mesh = mesh
-    instance.position = position
-    instance.material_override = material
-    parent.add_child(instance)
-
-    var body := StaticBody3D.new()
-    body.name = box_name + "Collision"
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = size
-    collision.shape = shape
-    body.add_child(collision)
-    body.position = position
-    parent.add_child(body)
-    return instance
+    mesh_instance.mesh = mesh
+    mesh_instance.position = pos
+    mesh_instance.material_override = material
+    parent.add_child(mesh_instance)
+    if collision:
+        var body := StaticBody3D.new()
+        body.name = label + "Body"
+        body.position = pos
+        var shape := BoxShape3D.new()
+        shape.size = size
+        var collider := CollisionShape3D.new()
+        collider.shape = shape
+        body.add_child(collider)
+        parent.add_child(body)
+    return mesh_instance
 
 func _build_environment() -> void:
     var world := WorldEnvironment.new()
-    var environment := Environment.new()
-    environment.background_mode = Environment.BG_COLOR
-    environment.background_color = Color(0.012, 0.016, 0.022)
-    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.19, 0.22, 0.28)
-    environment.ambient_light_energy = 0.22
-    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.fog_enabled = true
-    environment.fog_light_color = Color(0.12, 0.14, 0.18)
-    environment.fog_density = 0.018
-    world.environment = environment
+    var env := Environment.new()
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color(0.008, 0.012, 0.018)
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.18, 0.2, 0.25)
+    env.ambient_light_energy = 0.2
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.11, 0.13, 0.17)
+    env.fog_density = 0.012
+    world.environment = env
     add_child(world)
 
-    var moonlight := DirectionalLight3D.new()
-    moonlight.name = "WeakWindowLight"
-    moonlight.rotation_degrees = Vector3(-38.0, -28.0, 0.0)
-    moonlight.light_color = Color(0.48, 0.58, 0.78)
-    moonlight.light_energy = 0.16
-    moonlight.shadow_enabled = true
-    add_child(moonlight)
+    var moon := DirectionalLight3D.new()
+    moon.rotation_degrees = Vector3(-35, -25, 0)
+    moon.light_color = Color(0.48, 0.56, 0.72)
+    moon.light_energy = 0.18
+    moon.shadow_enabled = true
+    add_child(moon)
 
-func _build_corridor() -> void:
-    var floor_mat := _material(Color(0.16, 0.17, 0.17))
-    var wall_mat := _material(Color(0.34, 0.32, 0.28))
-    var ceiling_mat := _material(Color(0.12, 0.13, 0.14))
-    var door_mat := _material(Color(0.19, 0.13, 0.09))
-    var trim_mat := _material(Color(0.08, 0.075, 0.065))
+func _build_school_corridor() -> void:
+    var floor_mat := _mat(Color(0.18, 0.17, 0.15))
+    var wall_mat := _mat(Color(0.32, 0.30, 0.26))
+    var ceiling_mat := _mat(Color(0.10, 0.11, 0.12))
+    var wood_mat := _mat(Color(0.13, 0.085, 0.055))
+    var trim_mat := _mat(Color(0.075, 0.07, 0.065))
 
-    _box(self, "WornFloor", Vector3(10.0, 0.22, 32.0), Vector3(0.0, -0.11, 0.0), floor_mat)
-    _box(self, "LeftWall", Vector3(0.3, 4.2, 32.0), Vector3(-5.0, 2.0, 0.0), wall_mat)
-    _box(self, "RightWall", Vector3(0.3, 4.2, 32.0), Vector3(5.0, 2.0, 0.0), wall_mat)
-    _box(self, "Ceiling", Vector3(10.0, 0.25, 32.0), Vector3(0.0, 4.15, 0.0), ceiling_mat)
-    _box(self, "FarWall", Vector3(10.0, 4.2, 0.3), Vector3(0.0, 2.0, -16.0), wall_mat)
-    _box(self, "EntryWall", Vector3(10.0, 4.2, 0.3), Vector3(0.0, 2.0, 16.0), wall_mat)
+    _add_box(self, "Floor", Vector3(8, 0.2, 28), Vector3(0, -0.1, 0), floor_mat)
+    _add_box(self, "LeftWall", Vector3(0.25, 4, 28), Vector3(-4, 2, 0), wall_mat)
+    _add_box(self, "RightWall", Vector3(0.25, 4, 28), Vector3(4, 2, 0), wall_mat)
+    _add_box(self, "Ceiling", Vector3(8, 0.2, 28), Vector3(0, 4, 0), ceiling_mat)
+    _add_box(self, "EndWall", Vector3(8, 4, 0.25), Vector3(0, 2, -14), wall_mat)
 
-    for index in range(5):
-        var z := 11.0 - float(index) * 5.2
-        _box(self, "ClassroomDoorL" + str(index + 1), Vector3(0.09, 2.5, 1.35), Vector3(-4.78, 1.3, z), door_mat)
-        _box(self, "ClassroomDoorR" + str(index + 1), Vector3(0.09, 2.5, 1.35), Vector3(4.78, 1.3, z - 2.4), door_mat)
-        _box(self, "DoorFrameL" + str(index + 1), Vector3(0.12, 2.75, 1.52), Vector3(-4.83, 1.38, z), trim_mat)
-        _box(self, "DoorFrameR" + str(index + 1), Vector3(0.12, 2.75, 1.52), Vector3(4.83, 1.38, z - 2.4), trim_mat)
+    # Door openings are left clear; only the door leaf itself blocks passage.
+    for i in range(4):
+        var z := 9.0 - float(i) * 6.0
+        _add_box(self, "LeftWallFront" + str(i), Vector3(0.25, 4, 3.7), Vector3(-4, 2, z - 2.15), wall_mat)
+        _add_box(self, "LeftWallBack" + str(i), Vector3(0.25, 4, 3.7), Vector3(-4, 2, z + 2.15), wall_mat)
+        _add_door("ClassroomDoor" + str(i + 1), Vector3(-3.78, 1.25, z), wood_mat, "classroom_" + str(i + 1), i == 1)
 
-    for index in range(4):
-        var z := 11.0 - float(index) * 7.0
+    for i in range(4):
         var lamp := OmniLight3D.new()
-        lamp.name = "FlickeringCeilingLamp" + str(index + 1)
-        lamp.position = Vector3(0.0, 3.72, z)
-        lamp.light_color = Color(0.78, 0.73, 0.59)
-        lamp.light_energy = 0.28
-        lamp.omni_range = 5.5
+        lamp.name = "CeilingLamp" + str(i + 1)
+        lamp.position = Vector3(0, 3.65, 10.0 - float(i) * 7.0)
+        lamp.light_color = Color(0.72, 0.68, 0.54)
+        lamp.light_energy = 0.3
+        lamp.omni_range = 5.0
         add_child(lamp)
 
-    _box(self, "AbandonedDesk", Vector3(1.4, 0.12, 0.7), Vector3(-2.8, 0.85, 2.0), door_mat)
-    _box(self, "DeskLegA", Vector3(0.09, 0.8, 0.09), Vector3(-3.35, 0.4, 1.72), trim_mat)
-    _box(self, "DeskLegB", Vector3(0.09, 0.8, 0.09), Vector3(-2.25, 0.4, 1.72), trim_mat)
-    _box(self, "FallenCabinet", Vector3(0.8, 0.7, 0.45), Vector3(2.9, 0.35, -7.0), trim_mat)
+    _add_box(self, "OldDeskTop", Vector3(1.25, 0.12, 0.65), Vector3(-2.2, 0.78, 2.0), wood_mat)
+    _add_box(self, "DeskLeg1", Vector3(0.08, 0.72, 0.08), Vector3(-2.7, 0.36, 1.75), trim_mat)
+    _add_box(self, "DeskLeg2", Vector3(0.08, 0.72, 0.08), Vector3(-1.7, 0.36, 1.75), trim_mat)
+    _add_box(self, "BrokenCabinet", Vector3(0.75, 0.65, 0.45), Vector3(2.6, 0.33, -6.5), trim_mat)
+
+func _add_door(label: String, pos: Vector3, material: Material, key_id: String, locked: bool) -> void:
+    var door := StaticBody3D.new()
+    door.name = label
+    door.set_script(DOOR_SCRIPT)
+    door.position = pos
+    door.required_key = key_id
+    door.initially_locked = locked
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(0.12, 2.5, 1.65)
+    mesh_instance.mesh = mesh
+    mesh_instance.material_override = material
+    door.add_child(mesh_instance)
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(0.18, 2.5, 1.65)
+    var collider := CollisionShape3D.new()
+    collider.shape = shape
+    door.add_child(collider)
+    add_child(door)
+
+func _build_inventory() -> void:
+    var inventory := Node.new()
+    inventory.name = "Inventory"
+    inventory.set_script(INVENTORY_SCRIPT)
+    inventory.add_to_group("inventory")
+    add_child(inventory)
 
 func _build_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
-    player.position = Vector3(0.0, 0.0, 12.0)
+    player.position = Vector3(0, 0, 11)
     add_child(player)
 
-func _build_mobile_interface() -> void:
-    var layer := CanvasLayer.new()
-    layer.name = "MobileHUD"
-    add_child(layer)
+func _build_hud() -> void:
+    hud_layer = CanvasLayer.new()
+    hud_layer.name = "HUD"
+    add_child(hud_layer)
 
-    var hint := Label.new()
-    hint.text = "EMPTY CLASS  |  ШКОЛА №17\nСлева — движение   Справа — осмотр"
-    hint.position = Vector2(22.0, 18.0)
-    hint.add_theme_color_override("font_color", Color(0.78, 0.82, 0.88, 0.88))
-    hint.add_theme_font_size_override("font_size", 17)
-    hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    layer.add_child(hint)
+    var title := Label.new()
+    title.text = "EMPTY CLASS  •  ШКОЛА №17"
+    title.position = Vector2(22, 18)
+    title.add_theme_font_size_override("font_size", 18)
+    title.add_theme_color_override("font_color", Color(0.78, 0.82, 0.88))
+    hud_layer.add_child(title)
+
+    message_label = Label.new()
+    message_label.position = Vector2(25, 65)
+    message_label.size = Vector2(700, 70)
+    message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    message_label.add_theme_font_size_override("font_size", 18)
+    message_label.add_theme_color_override("font_color", Color(0.9, 0.88, 0.78))
+    hud_layer.add_child(message_label)
+    hud_layer.add_to_group("game_hud")
 
     var flashlight_button := Button.new()
-    flashlight_button.name = "FlashlightButton"
     flashlight_button.text = "ФОНАРИК"
-    flashlight_button.anchor_left = 1.0
-    flashlight_button.anchor_top = 1.0
-    flashlight_button.anchor_right = 1.0
-    flashlight_button.anchor_bottom = 1.0
-    flashlight_button.offset_left = -190.0
-    flashlight_button.offset_top = -88.0
-    flashlight_button.offset_right = -22.0
-    flashlight_button.offset_bottom = -24.0
-    flashlight_button.add_theme_font_size_override("font_size", 20)
-    flashlight_button.pressed.connect(_on_flashlight_pressed)
-    layer.add_child(flashlight_button)
+    flashlight_button.anchor_left = 1
+    flashlight_button.anchor_top = 1
+    flashlight_button.anchor_right = 1
+    flashlight_button.anchor_bottom = 1
+    flashlight_button.offset_left = -180
+    flashlight_button.offset_top = -86
+    flashlight_button.offset_right = -20
+    flashlight_button.offset_bottom = -20
+    flashlight_button.pressed.connect(_toggle_flashlight)
+    hud_layer.add_child(flashlight_button)
 
-func _on_flashlight_pressed() -> void:
-    if is_instance_valid(player) and player.has_method("toggle_flashlight"):
+    var interact_button := Button.new()
+    interact_button.text = "ОСМОТРЕТЬ"
+    interact_button.anchor_left = 1
+    interact_button.anchor_top = 1
+    interact_button.anchor_right = 1
+    interact_button.anchor_bottom = 1
+    interact_button.offset_left = -180
+    interact_button.offset_top = -160
+    interact_button.offset_right = -20
+    interact_button.offset_bottom = -94
+    interact_button.pressed.connect(_interact)
+    hud_layer.add_child(interact_button)
+
+func show_message(value: String) -> void:
+    message_label.text = value
+    var timer := get_tree().create_timer(3.0)
+    timer.timeout.connect(func(): if is_instance_valid(message_label): message_label.text = "")
+
+func _toggle_flashlight() -> void:
+    if is_instance_valid(player):
         player.toggle_flashlight()
+
+func _interact() -> void:
+    if is_instance_valid(player):
+        player.interact()
